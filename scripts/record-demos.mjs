@@ -26,6 +26,44 @@ const MIME_TYPES = {
 
 function startServer() {
   const server = http.createServer(async (req, res) => {
+    if (req.url === '/api/aml/screen') {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      const raw = Buffer.concat(chunks).toString('utf8');
+      let body = {};
+      try { body = JSON.parse(raw); } catch {}
+      const name = String(body.full_name || '').trim();
+      const lower = name.toLowerCase();
+      const idNum = String(body.id_number || '77777777777');
+      const isPep = lower.includes('pep') || idNum === '88888888888';
+      const isSanctions = !isPep && (lower.includes('watchlist') || lower.includes('viktor') || idNum === '99999999999');
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        status: 'success',
+        data: {
+          subject_name: name || 'JAMES BOND',
+          subject_type: body.subject_type || 'individual',
+          id_number: idNum,
+          screened_at: new Date().toISOString(),
+          domestic_aml: { status: isPep ? 'flagged' : 'cleared', hit: isPep, categories: isPep ? { pep: 1 } : {} },
+          global_aml: { status: isSanctions ? 'flagged' : 'cleared', hit: isSanctions, categories: isSanctions ? { sanctions: 1, watchLists: 1 } : {} },
+          risk_level: isSanctions ? 'HIGH_BLOCK' : isPep ? 'MEDIUM_EDD' : 'LOW',
+          recommendation: isSanctions ? 'SANCTIONS_BLOCK' : isPep ? 'PEP_REVIEW' : 'CLEAR',
+          summary: isSanctions
+            ? 'CRITICAL MATCH on International Sanctions & Watchlists. Immediate block required.'
+            : isPep
+            ? 'Matched on Nigerian Domestic PEP list. Enhanced Due Diligence (EDD) required.'
+            : 'No matches found across Nigerian Domestic PEP or Global Sanctions lists.',
+          matches: isPep
+            ? [{ list_name: 'Nigeria Domestic PEP Registry', list_type: 'DOMESTIC_PEP', jurisdiction: 'Nigeria (Federal)', matched_name: name, match_score: 98, category: 'Politically Exposed Person', details: 'Requires Senior Compliance Officer approval and documented Source of Funds.', source_authority: 'Domestic Watchlist' }]
+            : isSanctions
+            ? [{ list_name: 'OFAC SDN & Consolidated Global Sanctions', list_type: 'GLOBAL_SANCTIONS', jurisdiction: 'International (OFAC / UN / EU)', matched_name: name, match_score: 99, category: 'International Financial Sanctions', details: 'Asset freeze and correspondent banking restriction.', source_authority: 'Global Sanctions Aggregator' }]
+            : []
+        }
+      }));
+      return;
+    }
+
     if (req.url.startsWith('/api/kyb/')) {
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
@@ -218,6 +256,7 @@ function encodeVideo(frameDir, outPath) {
 
 async function run() {
   const kybOnly = process.argv.includes('--kyb-only');
+  const amlOnly = process.argv.includes('--aml-only');
   const server = await startServer();
   const browser = await puppeteer.launch({
     executablePath: CHROME_PATH,
@@ -228,7 +267,7 @@ async function run() {
   });
 
   try {
-    if (!kybOnly) {
+    if (!kybOnly && !amlOnly) {
       // 1. SPORTSBOOK RECORDING (Full Screen)
       console.log('\n--- Recording Full-Screen Sportsbook Identity & Anti-Fraud Flow ---');
       const page1 = await browser.newPage();
@@ -301,6 +340,7 @@ async function run() {
       fs.copyFileSync(crOut1, crOut2);
     }
 
+    if (!amlOnly) {
     // 3. BUSINESS KYB & CAC RECORDING (Full Screen - Company & Directors Audit)
     console.log('\n--- Recording Full-Screen Corporate Business KYB & CAC Flow ---');
     const page3 = await browser.newPage();
@@ -342,6 +382,52 @@ async function run() {
     const kybOut2 = path.join(VID_DIR, 'ninja-kyb-demo.mp4');
     encodeVideo(kybFrames, kybOut1);
     fs.copyFileSync(kybOut1, kybOut2);
+    }
+
+    if (!kybOnly) {
+      // 4. AML, SANCTIONS & NIGERIAN PEP RECORDING
+      console.log('\n--- Recording Full-Screen AML, Sanctions & Nigerian PEP Flow ---');
+      const page4 = await browser.newPage();
+      await page4.goto(`http://127.0.0.1:${PORT}/aml.html`, { waitUntil: 'networkidle0' });
+
+      await page4.screenshot({ path: path.resolve('public/assets/images/og-preview-aml.png'), clip: { x: 0, y: 0, width: 1200, height: 630 } });
+      fs.copyFileSync(path.resolve('public/assets/images/og-preview-aml.png'), path.resolve('src/assets/images/og-preview-aml.png'));
+
+      const amlFrames = path.resolve('tmp_frames_aml');
+      await captureSequence(page4, amlFrames, [
+        { type: 'wait', frames: 5 },
+        { type: 'click', selector: '#btn-aml-preset-pep', frames: 3 },
+        { type: 'click', selector: '#btn-submit-aml-step1', frames: 4 },
+        { type: 'click', selector: '#btn-drawer-proceed', frames: 6 },
+        { type: 'click', selector: '#btn-aml-next-step2', frames: 4 },
+        { type: 'click', selector: '#btn-run-aml-screen', frames: 4 },
+        { type: 'click', selector: '#btn-drawer-proceed', frames: 8 },
+        { type: 'click', selector: '#btn-aml-next-step3', frames: 4 },
+        { type: 'click', selector: '#btn-aml-decide-edd', frames: 6 },
+        { type: 'wait', frames: 6 }
+      ]);
+      await page4.close();
+
+      const amlOut1 = path.join(OUT_DIR, 'ninja-aml-demo.mp4');
+      const amlOut2 = path.join(VID_DIR, 'ninja-aml-demo.mp4');
+      encodeVideo(amlFrames, amlOut1);
+      fs.copyFileSync(amlOut1, amlOut2);
+    }
+
+    // Mobile responsiveness check (390x844 iPhone 14) across all 4 pages
+    console.log('\n--- Running Mobile Viewport Check (390x844) across all 4 demos ---');
+    const mobilePage = await browser.newPage();
+    await mobilePage.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
+    for (const route of ['/', '/credit.html', '/kyb.html', '/aml.html']) {
+      await mobilePage.goto(`http://127.0.0.1:${PORT}${route}`, { waitUntil: 'networkidle0' });
+      const metrics = await mobilePage.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+      }));
+      console.log(`Mobile 390px check [${route}]: scrollWidth=${metrics.scrollWidth}, clientWidth=${metrics.clientWidth}, overflow=${metrics.overflow}`);
+    }
+    await mobilePage.close();
 
     console.log('\n--- Full-Screen HD Video Recordings Completed Successfully! ---');
   } finally {
@@ -350,6 +436,7 @@ async function run() {
     fs.rmSync(path.resolve('tmp_frames_sportsbook'), { recursive: true, force: true });
     fs.rmSync(path.resolve('tmp_frames_credit'), { recursive: true, force: true });
     fs.rmSync(path.resolve('tmp_frames_kyb'), { recursive: true, force: true });
+    fs.rmSync(path.resolve('tmp_frames_aml'), { recursive: true, force: true });
   }
 }
 

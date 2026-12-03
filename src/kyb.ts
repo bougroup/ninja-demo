@@ -159,11 +159,13 @@ function bindStep1() {
   // Presets
   const btnActive = document.getElementById('btn-kyb-preset-active')
   const btnInactive = document.getElementById('btn-kyb-preset-inactive')
+  const btnAml = document.getElementById('btn-kyb-preset-aml')
   const btnNotFound = document.getElementById('btn-kyb-preset-notfound')
 
   const clearPresetActives = () => {
     btnActive?.classList.remove('active')
     btnInactive?.classList.remove('active')
+    btnAml?.classList.remove('active')
     btnNotFound?.classList.remove('active')
   }
 
@@ -189,6 +191,18 @@ function bindStep1() {
       'Oyo'
     )
     showToast('Loaded Inactive Company preset (RC 2000002 · Delinquent annual returns)', 'warning')
+  })
+
+  btnAml?.addEventListener('click', () => {
+    clearPresetActives()
+    btnAml.classList.add('active')
+    setStep1Fields(
+      SANDBOX_KYB_RCS.AML_HIT,
+      'GLOBAL HORIZONS CAPITAL LIMITED',
+      'PRIVATE_COMPANY_LIMITED_BY_SHARES',
+      'Abuja'
+    )
+    showToast('Loaded AML Director Flag preset (RC 6666666 · Watchlist hit in Step 2)', 'warning')
   })
 
   btnNotFound?.addEventListener('click', () => {
@@ -1308,6 +1322,10 @@ function bindLogs() {
     renderLogs()
     showToast('API telemetry log cleared.', 'info')
   })
+
+  document.getElementById('btn-mobile-jump-kyb-log')?.addEventListener('click', () => {
+    document.getElementById('kyb-api-log-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  })
 }
 
 function addLog(
@@ -1439,6 +1457,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 function renderLogs(openLogId?: string) {
   const container = document.getElementById('kyb-call-log-list')
+  const countPill = document.getElementById('mobile-kyb-log-count')
+  const totalCalls = state.logs?.length || 0
+  if (countPill) countPill.textContent = `${totalCalls} call${totalCalls === 1 ? '' : 's'} ↓`
   if (!container) return
 
   if (!state.logs || state.logs.length === 0) {

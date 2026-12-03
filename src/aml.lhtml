@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ninja AML &amp; PEP API &mdash; Screen Global Sanctions &amp; Nigerian PEPs in 2 Seconds</title>
+  <meta name="description" content="Screen customers and high-value transactions against Nigerian Domestic PEP watchlists and Global Sanctions (OFAC, UN, EU) in one API call. Built for CBN, NFIU, and SCUML compliance.">
+  <meta name="keywords" content="Ninja AML, Nigerian PEP screening, Global sanctions API Nigeria, CBN AML CFT compliance, SCUML real estate compliance, NFIU STR, fintech compliance API">
+
+  <!-- Open Graph / LinkedIn / Facebook / WhatsApp -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://demo.ninja.ng/aml.html">
+  <meta property="og:title" content="Ninja AML &amp; PEP Screening &mdash; Global Sanctions &amp; Nigerian PEPs">
+  <meta property="og:description" content="Verify identity, screen Nigerian Domestic PEPs and Global Sanctions lists in 2 seconds, and log a compliance audit trail for CBN / NFIU / SCUML.">
+  <meta property="og:image" content="https://demo.ninja.ng/assets/images/og-preview-aml.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://demo.ninja.ng/aml.html">
+  <meta name="twitter:title" content="Ninja AML &amp; PEP Screening &mdash; Real-Time Compliance">
+  <meta name="twitter:description" content="Screen customers against Nigerian Domestic PEPs and Global Sanctions lists in one API call.">
+  <meta name="twitter:image" content="https://demo.ninja.ng/assets/images/og-preview-aml.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css"/>
+  <link rel="stylesheet" href="./assets/css/shared.css?v=20261203"/>
+  <link type="ham/layout-css"/>
+</head>
+<body>
+<embed type="ham/partial" src="aml-nav.phtml"/>
+<embed type="ham/page"/>
+<script type="module" src="./assets/js/aml-nav.js"></script>
+<embed type="ham/layout-js"/>
+</body>
+</html>

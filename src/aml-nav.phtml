@@ -1,0 +1,81 @@
+<nav class="navbar-top">
+ <div class="navbar-inner">
+  <div class="nav-brand-group">
+    <a href="/aml.html" class="brand-link" id="brand-home-link" title="Ninja AML &amp; PEP Screening Demo">
+      <span class="brand-credit-plate" style="border-color: rgba(244, 63, 94, 0.45);">
+        <span class="brand-ninja-word">NINJA</span><span class="brand-dot" style="color: #fb7185;">·</span><span class="brand-credit-word" style="color: #fb7185;">AML</span>
+      </span>
+    </a>
+
+    <!-- Demo Mode Switcher (All 4 Products) -->
+    <div class="demo-mode-switcher">
+      <a href="/" class="demo-mode-tab" title="Sports Betting Identity &amp; Payouts Demo">
+        <i class="ph-bold ph-game-controller"></i>
+        <span>Sportsbook</span>
+      </a>
+      <a href="/credit.html" class="demo-mode-tab credit-tab" title="Digital Lending &amp; Credit Bureau Checks Demo">
+        <i class="ph-bold ph-bank"></i>
+        <span>Credit &amp; Lending</span>
+      </a>
+      <a href="/kyb.html" class="demo-mode-tab" title="Business Verification &amp; CAC Registry Demo">
+        <i class="ph-bold ph-buildings"></i>
+        <span>Business KYB</span>
+      </a>
+      <a href="/aml.html" class="demo-mode-tab aml-tab active" title="AML, Global Sanctions &amp; Nigerian PEP Screening Demo">
+        <i class="ph-bold ph-shield-warning"></i>
+        <span>AML &amp; PEP</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- 3 Simple Steps for AML & PEP Compliance -->
+  <div class="checkpoint-stepper" id="checkpoint-stepper">
+    <button type="button" class="checkpoint-step active" data-step="1" id="step-nav-1">
+      <span class="step-num">1</span>
+      <span class="step-label">Verify Identity</span>
+    </button>
+    <div class="step-connector"></div>
+    <button type="button" class="checkpoint-step locked" data-step="2" id="step-nav-2" title="Step 1 (Verify Identity) required">
+      <span class="step-num">2</span>
+      <span class="step-label">AML &amp; PEP Screen</span>
+    </button>
+    <div class="step-connector"></div>
+    <button type="button" class="checkpoint-step locked" data-step="3" id="step-nav-3" title="Step 1 and Step 2 required">
+      <span class="step-num">3</span>
+      <span class="step-label">Audit Decision</span>
+    </button>
+  </div>
+
+  <div class="nav-actions-group">
+    <div class="player-identity-card" id="nav-aml-pill">
+      <div class="player-avatar-icon">🛡️</div>
+      <div class="player-meta-box">
+        <div class="player-top-line">
+          <span class="player-name" id="nav-aml-name">Guest Customer</span>
+          <span class="player-status-badge" id="nav-aml-status">Unscreened</span>
+        </div>
+        <div class="player-balance-line">
+          <span class="balance-label">Tx Value:</span>
+          <strong class="balance-val" id="nav-aml-amount">₦4,500,000</strong>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn-reset-ghost" id="global-reset-btn" title="Reset Demo">
+      <span class="reset-icon">↺</span>
+      <span>Reset</span>
+    </button>
+  </div>
+ </div>
+</nav>
+
+<!-- Floating Draggable WhatsApp Widget -->
+<div id="ninja-floating-whatsapp" class="ninja-floating-whatsapp" role="button" tabindex="0" title="Drag to reposition · Click to chat on WhatsApp">
+  <div class="whatsapp-drag-grip" title="Drag me anywhere">
+    <span></span><span></span><span></span>
+  </div>
+  <a href="https://wa.me/2349113401006?text=Hi%20BOU%20Support%2C%20from%20ninja%20demo%20portal%2C%20I%20need%20help%20with%20Ninja%20AML%20and%20PEP%20screening" target="_blank" rel="noopener noreferrer" class="whatsapp-floating-btn" id="ninja-whatsapp-link" aria-label="WhatsApp Support">
+    <i class="ph-bold ph-whatsapp-logo whatsapp-fab-icon"></i>
+    <span class="whatsapp-fab-label">WhatsApp Support</span>
+  </a>
+</div>

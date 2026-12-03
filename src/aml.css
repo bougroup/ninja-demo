@@ -1,0 +1,108 @@
+/* =====================================================================
+   NINJA AML, GLOBAL SANCTIONS & NIGERIAN PEP WORKBENCH STYLES
+   ===================================================================== */
+.aml-risk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+}
+
+.aml-pill-clear {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.aml-pill-pep {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.aml-pill-block {
+  background: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.aml-screen-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.aml-check-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 14px;
+}
+
+.aml-check-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.aml-match-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 15px;
+  margin-top: 12px;
+}
+
+.aml-decision-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.aml-decision-btn {
+  padding: 14px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.aml-decision-btn:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.aml-decision-btn.active-approve {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.aml-decision-btn.active-edd {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.aml-decision-btn.active-block {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.16);
+}
+
+@media (max-width: 640px) {
+  .aml-screen-grid,
+  .aml-decision-grid {
+    grid-template-columns: 1fr;
+  }
+}

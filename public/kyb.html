@@ -53,6 +53,10 @@
         <i class="ph-bold ph-buildings"></i>
         <span>Business KYB</span>
       </a>
+      <a href="/aml.html" class="demo-mode-tab aml-tab" title="AML, Global Sanctions &amp; Nigerian PEP Screening Demo">
+        <i class="ph-bold ph-shield-warning"></i>
+        <span>AML &amp; PEP</span>
+      </a>
     </div>
   </div>
 
@@ -125,6 +129,12 @@
          ===================================================================== -->
     <div class="workbench-main">
 
+      <!-- Mobile Quick Jump to Live API Log -->
+      <button type="button" class="mobile-log-jump-bar" id="btn-mobile-jump-kyb-log">
+        <span>📡 Live API Call &amp; Response Log</span>
+        <span class="mobile-log-jump-pill" id="mobile-kyb-log-count">0 calls ↓</span>
+      </button>
+
       <div id="flow-kyb">
 
         <!-- STEP 1: COMPANY CHECK (CAC REGISTRY) -->
@@ -152,6 +162,9 @@
                 <button type="button" class="preset-chip preset-fail" id="btn-kyb-preset-inactive" title="Delinquent company — Annual returns unfiled for years">
                   ✗ Inactive Status (RC 2000002 · Prime Foods)
                 </button>
+                <button type="button" class="preset-chip preset-fail" id="btn-kyb-preset-aml" title="Active company with a director flagged on AML / sanctions watchlist">
+                  ⚠ AML Director Flag (RC 6666666 · Global Horizons)
+                </button>
                 <button type="button" class="preset-chip preset-fail" id="btn-kyb-preset-notfound" title="Fake or unregistered RC number on forged certificate">
                   ✗ Fake / Not Found (RC 9999999)
                 </button>
@@ -160,7 +173,7 @@
 
             <!-- Form -->
             <form id="form-kyb-step-1">
-              <div class="form-2col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+              <div class="form-2col">
                 <div>
                   <label for="input-kyb-rc">RC or Business Number (BN)</label>
                   <input id="input-kyb-rc" placeholder="e.g. 1000001" value="1000001" required=""/>
@@ -171,7 +184,7 @@
                 </div>
               </div>
 
-              <div class="form-2col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px;">
+              <div class="form-2col" style="margin-top: 8px;">
                 <div>
                   <label for="input-kyb-type">Entity Type</label>
                   <select id="input-kyb-type">
@@ -383,7 +396,7 @@
     <div class="workbench-sidebar">
 
       <!-- Collapsible API Call &amp; Response Log -->
-      <div class="card" style="padding: 20px; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(18, 26, 41, 0.7); backdrop-filter: blur(12px); min-width: 0; max-width: 100%; box-sizing: border-box; overflow: hidden;">
+      <div class="card" id="kyb-api-log-card" style="padding: 20px; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(18, 26, 41, 0.7); backdrop-filter: blur(12px); min-width: 0; max-width: 100%; box-sizing: border-box; overflow: hidden;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
           <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
             <span style="font-size: 14px;">📡</span>

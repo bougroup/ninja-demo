@@ -1,0 +1,225 @@
+<div class="workbench-container" data-ham-page-config='{ "layout": "aml.lhtml" }'>
+  <div class="workbench-page-header">
+    <div class="workbench-page-title-group">
+      <h1 class="workbench-page-title">AML, Global Sanctions &amp; Nigerian PEP Screening</h1>
+      <p class="workbench-page-subtitle">
+        Screen customers and high-value transfers against <strong>Nigerian Domestic PEP watchlists</strong> and <strong>Global Sanctions lists (OFAC, UN, EU, UK)</strong> in 2 seconds. Built for CBN, NFIU, and SCUML compliance across fintechs, remittance apps, crypto desks, and real estate.
+        <strong>Every button below executes an inspectable API call with copyable code in 5 languages.</strong>
+      </p>
+    </div>
+  </div>
+
+  <div class="workbench-grid">
+
+    <!-- =====================================================================
+         LEFT COLUMN: INTERACTIVE AML & PEP WORKBENCH
+         ===================================================================== -->
+    <div class="workbench-main">
+
+      <!-- Mobile Quick Jump to Live API Log -->
+      <button type="button" class="mobile-log-jump-bar" id="btn-mobile-jump-aml-log">
+        <span>📡 Live API Call &amp; Response Log</span>
+        <span class="mobile-log-jump-pill" id="mobile-aml-log-count">0 calls ↓</span>
+      </button>
+
+      <div id="flow-aml">
+
+        <!-- STEP 1: VERIFY CUSTOMER IDENTITY FIRST -->
+        <div id="view-aml-step-1" class="step-card-view">
+          <div class="card" style="padding: 28px; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);">
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+              <div>
+                <span style="font-size: 11px; font-weight: 800; color: #fb7185; text-transform: uppercase; letter-spacing: 0.05em;">Step 1 of 3 · Identity Verification</span>
+                <h2 style="font-size: 22px; font-weight: 800; color: #fff; margin: 4px 0 0;">Verify Legal Name Before Screening</h2>
+              </div>
+              <span class="nav-env-badge" style="border-color: rgba(244, 63, 94, 0.4); color: #fb7185;">CBN / SCUML</span>
+            </div>
+            <p style="font-size: 12.5px; color: #94a3b8; line-height: 1.55; margin: 0 0 16px;">
+              Sanctions screening only works when you screen a person's real legal name, not an alias. First verify the customer's BVN against NIBSS so Ninja screens their verified legal identity.
+            </p>
+
+            <!-- 1-Click Test Scenarios -->
+            <div style="margin-bottom: 18px;">
+              <span style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; display: block; margin-bottom: 6px;">1-Click Test Scenarios:</span>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="preset-chip preset-pass active" id="btn-aml-preset-clean" title="Regular customer with zero watchlist hits">
+                  ✓ Clean Customer (James Bond · ₦4.5M)
+                </button>
+                <button type="button" class="preset-chip preset-fail" id="btn-aml-preset-pep" title="Nigerian Domestic Politically Exposed Person requiring Enhanced Due Diligence">
+                  ⚠ Nigerian Domestic PEP (₦35M Property Deposit)
+                </button>
+                <button type="button" class="preset-chip preset-fail" id="btn-aml-preset-sanctions" title="International OFAC / UN Sanctions Match requiring immediate block">
+                  ✕ Global Sanctions Hit (₦120M Offshore Wire)
+                </button>
+              </div>
+            </div>
+
+            <!-- Form -->
+            <form id="form-aml-step-1">
+              <div class="form-2col">
+                <div>
+                  <label for="input-aml-fname">First Name</label>
+                  <input id="input-aml-fname" value="James" required/>
+                </div>
+                <div>
+                  <label for="input-aml-lname">Last Name</label>
+                  <input id="input-aml-lname" value="Bond" required/>
+                </div>
+              </div>
+
+              <div class="form-2col" style="margin-top: 8px;">
+                <div>
+                  <label for="input-aml-bvn">BVN (11 Digits)</label>
+                  <input id="input-aml-bvn" value="77777777777" maxlength="11" required/>
+                </div>
+                <div>
+                  <label for="input-aml-amount">Transaction Amount (NGN)</label>
+                  <input id="input-aml-amount" type="number" value="4500000" min="10000" required/>
+                </div>
+              </div>
+
+              <div style="margin-top: 8px;">
+                <label for="input-aml-purpose">Transaction Purpose</label>
+                <input id="input-aml-purpose" value="Cross-border supplier settlement (USD)" required/>
+              </div>
+
+              <button type="submit" id="btn-submit-aml-step1" style="margin-top: 20px; padding: 14px; font-size: 15px; font-weight: 800; background: #f43f5e; color: #fff;">
+                Verify Identity &amp; Lock Legal Name →
+              </button>
+            </form>
+
+            <!-- Step 1 Result -->
+            <div id="step1-aml-result" style="margin-top: 18px;" hidden></div>
+
+          </div>
+        </div>
+
+        <!-- STEP 2: DOMESTIC PEP & GLOBAL SANCTIONS SCREEN -->
+        <div id="view-aml-step-2" class="step-card-view" hidden>
+          <div class="card" style="padding: 28px; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);">
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+              <div>
+                <span style="font-size: 11px; font-weight: 800; color: #fbbf24; text-transform: uppercase; letter-spacing: 0.05em;">Step 2 of 3 · Dual-Layer Watchlist Screening</span>
+                <h2 style="font-size: 22px; font-weight: 800; color: #fff; margin: 4px 0 0;">Screen Nigerian PEP &amp; Global Sanctions</h2>
+              </div>
+              <span class="nav-env-badge" style="border-color: rgba(245, 158, 11, 0.4); color: #fbbf24;">Local + Global</span>
+            </div>
+            <p style="font-size: 12.5px; color: #94a3b8; line-height: 1.55; margin: 0 0 16px;">
+              In one call, Ninja checks both <strong>Nigerian Domestic PEP watchlists</strong> (politicians, senior public officials) and <strong>Global Sanctions databases</strong> (OFAC, UN, EU, UK).
+            </p>
+
+            <div style="padding: 12px 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <div>
+                <span style="font-size: 10.5px; color: #94a3b8; text-transform: uppercase; font-weight: 700; display: block;">Verified Subject to Screen</span>
+                <strong style="font-size: 14px; color: #fff;" id="step2-aml-subject-label">JAMES BOND</strong>
+              </div>
+              <span style="font-size: 12px; font-family: var(--font-mono); color: #38bdf8;" id="step2-aml-amount-label">₦4,500,000</span>
+            </div>
+
+            <button type="button" id="btn-run-aml-screen" style="width: 100%; padding: 14px; font-size: 14px; font-weight: 800; background: #f59e0b; color: #0f172a; border: none; cursor: pointer;">
+              Run Domestic PEP &amp; Global Sanctions Screen (POST /api/aml/screen) →
+            </button>
+
+            <div id="step2-aml-result" style="margin-top: 18px;" hidden></div>
+
+          </div>
+        </div>
+
+        <!-- STEP 3: COMPLIANCE DECISION & AUDIT TRAIL -->
+        <div id="view-aml-step-3" class="step-card-view" hidden>
+          <div class="card" style="padding: 28px; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);">
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+              <div>
+                <span style="font-size: 11px; font-weight: 800; color: #34d399; text-transform: uppercase; letter-spacing: 0.05em;">Step 3 of 3 · Regulatory Audit Record</span>
+                <h2 style="font-size: 22px; font-weight: 800; color: #fff; margin: 4px 0 0;">Record Compliance Decision</h2>
+              </div>
+              <span class="nav-env-badge" style="border-color: rgba(52, 211, 153, 0.4); color: #34d399;">NFIU / CBN Ready</span>
+            </div>
+            <p style="font-size: 12.5px; color: #94a3b8; line-height: 1.55; margin: 0 0 16px;">
+              When CBN, EFCC, or SCUML audits your business, you must prove you screened every customer and documented your decision. Choose your compliance action below to generate a timestamped audit record.
+            </p>
+
+            <div id="step3-aml-summary-box" style="padding: 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 14px;"></div>
+
+            <span style="font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; display: block;">Select Compliance Action:</span>
+            <div class="aml-decision-grid">
+              <button type="button" class="aml-decision-btn" id="btn-aml-decide-approve">
+                <strong style="color: #34d399; font-size: 13px;">✓ Approve &amp; Settle</strong>
+                <span style="font-size: 11px; color: #94a3b8;">Clear customer, release funds or open account</span>
+              </button>
+              <button type="button" class="aml-decision-btn" id="btn-aml-decide-edd">
+                <strong style="color: #fbbf24; font-size: 13px;">⚠ Request EDD</strong>
+                <span style="font-size: 11px; color: #94a3b8;">Hold for Source of Funds &amp; Senior Officer sign-off</span>
+              </button>
+              <button type="button" class="aml-decision-btn" id="btn-aml-decide-block">
+                <strong style="color: #f87171; font-size: 13px;">✕ Block &amp; File STR</strong>
+                <span style="font-size: 11px; color: #94a3b8;">Freeze transaction &amp; log NFIU compliance report</span>
+              </button>
+            </div>
+
+            <div id="step3-aml-audit-receipt" style="margin-top: 18px;" hidden></div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         RIGHT COLUMN: LIVE API TELEMETRY & LOG
+         ===================================================================== -->
+    <div class="workbench-sidebar">
+
+      <div class="card" id="aml-api-log-card" style="padding: 20px; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(18, 26, 41, 0.7); backdrop-filter: blur(12px); min-width: 0; max-width: 100%; box-sizing: border-box; overflow: hidden;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+            <span style="font-size: 14px;">📡</span>
+            <span style="font-size: 12px; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;">API Call &amp; Response Log</span>
+          </div>
+          <button type="button" class="btn-log-clear" id="btn-aml-clear-logs" title="Clear the API log">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+            <span>Clear</span>
+          </button>
+        </div>
+        <p style="font-size: 11.5px; color: #64748b; margin: 0 0 12px; line-height: 1.45;">
+          Click any entry below to inspect full <strong>Request</strong> and <strong>Response</strong> payloads and copy code in cURL, JavaScript, Python, Go, or Rust.
+        </p>
+
+        <div id="aml-call-log-list" style="display: flex; flex-direction: column; gap: 10px; min-width: 0; max-width: 100%; box-sizing: border-box; overflow: hidden;">
+          <div style="font-size: 11.5px; color: var(--muted); text-align: center; padding: 24px;" id="aml-empty-logs-label">
+            No API calls made yet. Click any button on the left to trigger a live call.
+          </div>
+        </div>
+      </div>
+
+      <!-- Founder & Compliance Callout Card -->
+      <div class="card founder-cta-card">
+        <div class="founder-cta-tag"><i class="ph-bold ph-shield-check"></i> CBN · NFIU · SCUML COMPLIANCE</div>
+        <h3 class="founder-cta-title">Need Automated AML &amp; PEP Screening?</h3>
+        <p class="founder-cta-desc">
+          Screen Nigerian PEPs and global sanctions lists in Naira with zero USD minimum commitments.
+        </p>
+        <div class="founder-perks-list">
+          <div class="founder-perk-item">✓ Nigerian Domestic PEP + Global Sanctions</div>
+          <div class="founder-perk-item">✓ Built for Fintechs, IMTOs, Crypto &amp; Real Estate</div>
+          <div class="founder-perk-item">✓ Pay per check — no $1,000/month minimums</div>
+        </div>
+        <a class="founder-cta-btn" href="https://wa.me/2349113401006?text=Hi%20Bernard%2C%20I%20tested%20the%20Ninja%20AML%20and%20PEP%20demo%20and%20want%20to%20discuss%20compliance%20screening" target="_blank" rel="noopener noreferrer">
+          <i class="ph-bold ph-whatsapp-logo"></i>
+          <span>Chat with Engineering on WhatsApp &rarr;</span>
+        </a>
+      </div>
+
+      <div class="card feedback-card">
+        <div class="feedback-title">💬 Feedback</div>
+        <p class="feedback-text">Integrating AML or PEP checks into your product? Share feedback on GitHub.</p>
+        <a class="feedback-link" href="https://github.com/bougroup/ninja-demo/issues" target="_blank" rel="noopener noreferrer">Share feedback on GitHub ↗</a>
+      </div>
+
+    </div>
+
+  </div>
+</div>
