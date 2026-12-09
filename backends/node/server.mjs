@@ -613,24 +613,27 @@ const server = http.createServer(async (req, res) => {
     const name = String(body?.full_name || body?.name || '').trim()
     const lower = name.toLowerCase()
     const idNum = String(body?.id_number || '77777777777')
-    const isPep = lower.includes('pep') || idNum === '88888888888'
-    const isSanctions = !isPep && (lower.includes('watchlist') || lower.includes('viktor') || idNum === '99999999999')
+    const checkDomestic = body?.check_domestic !== false
+    const checkGlobal = body?.check_global !== false
+    const isHit = lower.includes('watchlist') || idNum === '66666666666'
+    const isPepOnly = isHit && checkDomestic && !checkGlobal
+    const isSanctions = isHit && checkGlobal
     res.writeHead(200, { 'Content-Type': 'application/json' })
     res.end(JSON.stringify({
       status: 'success',
       data: {
-        subject_name: name || 'JAMES BOND',
+        subject_name: name || (isHit ? 'ALEX WATCHLIST' : 'JAMES BOND'),
         subject_type: body?.subject_type || 'individual',
         id_number: idNum,
         screened_at: new Date().toISOString(),
-        domestic_aml: { status: isPep ? 'flagged' : 'cleared', hit: isPep, categories: isPep ? { pep: 1 } : {} },
+        domestic_aml: { status: isHit && checkDomestic ? 'flagged' : 'cleared', hit: isHit && checkDomestic, categories: isHit && checkDomestic ? { pep: 1 } : {} },
         global_aml: { status: isSanctions ? 'flagged' : 'cleared', hit: isSanctions, categories: isSanctions ? { sanctions: 1, watchLists: 1 } : {} },
-        risk_level: isSanctions ? 'HIGH_BLOCK' : isPep ? 'MEDIUM_EDD' : 'LOW',
-        recommendation: isSanctions ? 'SANCTIONS_BLOCK' : isPep ? 'PEP_REVIEW' : 'CLEAR',
+        risk_level: isSanctions ? 'HIGH_BLOCK' : isPepOnly ? 'MEDIUM_EDD' : 'LOW',
+        recommendation: isSanctions ? 'SANCTIONS_BLOCK' : isPepOnly ? 'PEP_REVIEW' : 'CLEAR',
         summary: isSanctions
-          ? 'CRITICAL MATCH on International Sanctions & Watchlists. Immediate block required.'
-          : isPep
-          ? 'Matched on Nigerian Domestic PEP list. Enhanced Due Diligence (EDD) required.'
+          ? 'CRITICAL MATCH on International Sanctions & Watchlists via Ninja Global AML. Immediate block required.'
+          : isPepOnly
+          ? 'Matched on Nigerian Domestic PEP list via Ninja Local AML. Enhanced Due Diligence (EDD) required.'
           : 'No matches found across Nigerian Domestic PEP or Global Sanctions lists.',
         matches: [],
       },

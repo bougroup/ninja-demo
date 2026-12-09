@@ -21,6 +21,7 @@ import {
   SANDBOX_AML_PROFILES,
   getSandboxAmlScreen,
   type AmlScreenResult,
+  type AmlScreenScope,
 } from './lib/amlSandbox'
 
 import { showCodeFirstSlideOut } from './lib/codeModal'
@@ -153,11 +154,15 @@ function bindStep1() {
   const btnClean = document.getElementById('btn-aml-preset-clean')
   const btnPep = document.getElementById('btn-aml-preset-pep')
   const btnSanctions = document.getElementById('btn-aml-preset-sanctions')
+  const btnNotFound = document.getElementById('btn-aml-preset-notfound')
+
+  let selectedScope: AmlScreenScope = state.subject.screenScope || 'both'
 
   const clearActives = () => {
     btnClean?.classList.remove('active')
     btnPep?.classList.remove('active')
     btnSanctions?.classList.remove('active')
+    btnNotFound?.classList.remove('active')
   }
 
   const fillProfile = (p: typeof SANDBOX_AML_PROFILES.CLEAN) => {
@@ -166,27 +171,35 @@ function bindStep1() {
     if (bvn) bvn.value = p.bvn
     if (amount) amount.value = String(p.transactionAmountNaira)
     if (purpose) purpose.value = p.purpose
+    selectedScope = p.scope
   }
 
   btnClean?.addEventListener('click', () => {
     clearActives()
     btnClean.classList.add('active')
     fillProfile(SANDBOX_AML_PROFILES.CLEAN)
-    showToast('Loaded Clean Customer preset (No watchlist hits)', 'info')
+    showToast('Loaded Clean Customer (Official SandboxIdFound · 77777777777)', 'info')
   })
 
   btnPep?.addEventListener('click', () => {
     clearActives()
     btnPep.classList.add('active')
     fillProfile(SANDBOX_AML_PROFILES.DOMESTIC_PEP)
-    showToast('Loaded Nigerian Domestic PEP preset (Requires EDD)', 'warning')
+    showToast('Loaded Nigerian Domestic PEP (Official SandboxIdAmlHit · 66666666666)', 'warning')
   })
 
   btnSanctions?.addEventListener('click', () => {
     clearActives()
     btnSanctions.classList.add('active')
     fillProfile(SANDBOX_AML_PROFILES.GLOBAL_SANCTIONS)
-    showToast('Loaded Global Sanctions Hit preset (OFAC / UN Watchlist)', 'warning')
+    showToast('Loaded Global Sanctions Hit (Official SandboxIdAmlHit · 66666666666)', 'warning')
+  })
+
+  btnNotFound?.addEventListener('click', () => {
+    clearActives()
+    btnNotFound.classList.add('active')
+    fillProfile(SANDBOX_AML_PROFILES.NOT_FOUND)
+    showToast('Loaded Unregistered BVN (Official SandboxIdNotFound · 55555555555)', 'warning')
   })
 
   form?.addEventListener('submit', (e) => {
@@ -198,13 +211,14 @@ function bindStep1() {
       idNumber: bvn.value.trim(),
       firstName: fName.value.trim(),
       lastName: lName.value.trim(),
+      dateOfBirth: '1975-01-01',
     }
 
     showCodeFirstSlideOut({
       title: 'Verify Customer Legal Identity (BVN)',
       endpoint: '/api/identity/identify',
       method: 'POST',
-      description: 'Confirms the customer’s real government-registered name before running AML and PEP screening.',
+      description: 'Calls Ninja Identity API to confirm the customer’s real government-registered name before running AML and PEP screening.',
       curl: `curl -X POST "https://api.ninja.ng/api/identity/identify" \\
   -H "Authorization: Bearer $NINJA_TOKEN" \\
   -H "Content-Type: application/json" \\
@@ -232,16 +246,17 @@ req.Header.Set("Authorization", "Bearer "+os.Getenv("NINJA_TOKEN"))
 resp, _ := http.DefaultClient.Do(req)`,
       confirmLabel: 'Verify Identity with NIBSS →',
       onProceed: async () => {
-        await executeStep1(payload, Number(amount.value) || 4500000, purpose.value.trim())
+        await executeStep1(payload, Number(amount.value) || 4500000, purpose.value.trim(), selectedScope)
       },
     })
   })
 }
 
 async function executeStep1(
-  payload: { mode: string; idType: string; idNumber: string; firstName: string; lastName: string },
+  payload: { mode: string; idType: string; idNumber: string; firstName: string; lastName: string; dateOfBirth: string },
   amountNaira: number,
-  purpose: string
+  purpose: string,
+  screenScope: AmlScreenScope
 ) {
   const btn = document.getElementById('btn-submit-aml-step1') as HTMLButtonElement | null
   const resultBox = document.getElementById('step1-aml-result')
@@ -252,25 +267,80 @@ async function executeStep1(
   }
 
   const t0 = performance.now()
-  const respBody = {
-    status: 'verified',
-    verified: true,
-    score: 1.0,
-    data: {
-      first_name: payload.firstName.toUpperCase(),
-      last_name: payload.lastName.toUpperCase(),
-      id_type: 'bvn',
-      number: payload.idNumber,
-    },
-  }
-  await new Promise((r) => setTimeout(r, 280))
-  const duration = Math.round(performance.now() - t0)
+  let status = 200
+  let respBody: any = null
 
-  addLog('Step 1 · Verify Identity', 'POST', '/api/identity/identify', 200, duration, payload, respBody)
+  try {
+    const res = await fetch('/api/identity/identify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    status = res.status
+    respBody = await res.json()
+  } catch {
+    if (payload.idNumber === '55555555555') {
+      respBody = { status: 'not_found', verified: false, found: false, reasons: ['id_not_found'], number: payload.idNumber }
+    } else {
+      respBody = {
+        status: 'verified',
+        verified: true,
+        score: 1.0,
+        data: {
+          first_name: payload.firstName.toUpperCase(),
+          last_name: payload.lastName.toUpperCase(),
+          id_type: 'bvn',
+          number: payload.idNumber,
+        },
+      }
+    }
+  }
+
+  const duration = Math.round(performance.now() - t0)
+  addLog('Step 1 · Verify Identity', 'POST', '/api/identity/identify', status, duration, payload, respBody)
 
   if (btn) {
     btn.disabled = false
     btn.textContent = 'Verify Identity & Lock Legal Name →'
+  }
+
+  const isVerified =
+    status === 200 &&
+    (respBody?.verified === true || respBody?.status === 'verified' || respBody?.recommendation === 'accept')
+
+  if (!resultBox) return
+  resultBox.hidden = false
+
+  if (!isVerified) {
+    state.subject = {
+      firstName: payload.firstName,
+      lastName: payload.lastName,
+      bvn: payload.idNumber,
+      dob: '1975-01-01',
+      amountNaira,
+      purpose,
+      screenScope,
+      verified: false,
+    }
+    state.screening = { completed: false }
+    saveAmlState(state)
+    updateAmlNavFromState(state)
+
+    const reason =
+      respBody?.found === false || respBody?.status === 'not_found'
+        ? `No NIBSS record found for BVN ${payload.idNumber} (Official SandboxIdNotFound).`
+        : respBody?.message || respBody?.error || 'Name or BVN did not match government registry records.'
+
+    resultBox.innerHTML = `
+      <div style="padding: 18px; border: 1px solid rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.08); border-radius: 6px;">
+        <strong style="color: #f87171; font-size: 14.5px; display: block; margin-bottom: 6px;">✕ Identity Verification Failed</strong>
+        <p style="font-size: 12.5px; color: #cbd5e1; margin: 0; line-height: 1.5;">
+          ${escapeHtml(reason)} Transaction cannot proceed to AML screening without a verified legal identity.
+        </p>
+      </div>
+    `
+    showToast('Identity check failed: ' + reason, 'error')
+    return
   }
 
   state.subject = {
@@ -280,6 +350,7 @@ async function executeStep1(
     dob: '1975-01-01',
     amountNaira,
     purpose,
+    screenScope,
     verified: true,
   }
   state.screening = { completed: false }
@@ -287,8 +358,6 @@ async function executeStep1(
   saveAmlState(state)
   updateAmlNavFromState(state)
 
-  if (!resultBox) return
-  resultBox.hidden = false
   resultBox.innerHTML = `
     <div style="padding: 18px; border: 1px solid rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08); border-radius: 6px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
@@ -316,12 +385,13 @@ function bindStep2() {
 
   runBtn?.addEventListener('click', () => {
     const fullName = `${state.subject.firstName} ${state.subject.lastName}`.trim()
+    const scope = state.subject.screenScope || 'both'
     const payload = {
       full_name: fullName,
       subject_type: 'individual' as const,
       id_number: state.subject.bvn,
-      check_domestic: true,
-      check_global: true,
+      check_domestic: scope !== 'global_only',
+      check_global: scope !== 'domestic_only',
     }
 
     showCodeFirstSlideOut({
@@ -390,6 +460,9 @@ async function executeStep2(payload: {
     })
     status = res.status
     body = await res.json()
+    if (!res.ok || !body?.data) {
+      throw new Error('Fallback to local sandbox fixture')
+    }
   } catch {
     const fallback = getSandboxAmlScreen(payload)
     status = fallback.status

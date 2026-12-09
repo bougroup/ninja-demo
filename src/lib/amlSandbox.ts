@@ -1,7 +1,13 @@
 // Official Ninja AML, Global Sanctions & Nigerian Domestic PEP Sandbox fixtures
-// Matching backend/service/aml (aml.Domestic & aml.Global)
+// Matching backend/service/identity/identity_sandbox.go & backend/service/aml/aml_sandbox.go:
+//   - 77777777777 -> James Bond (SandboxIdFound - Clean, no AML/PEP hit)
+//   - 66666666666 -> Alex Watchlist (SandboxIdAmlHit - triggers aml.HitTrigger "watchlist")
+//   - 55555555555 -> SandboxIdNotFound (unregistered ID)
+//   - 00000000000 -> SandboxIdError (simulated upstream error)
 
 export type AmlDecisionStatus = 'CLEAR' | 'PEP_REVIEW' | 'SANCTIONS_BLOCK'
+
+export type AmlScreenScope = 'both' | 'domestic_only' | 'global_only'
 
 export interface AmlMatchRecord {
   list_name: string
@@ -35,30 +41,49 @@ export interface AmlScreenResult {
   matches: AmlMatchRecord[]
 }
 
+export const OFFICIAL_SANDBOX_IDS = {
+  FOUND_CLEAN: '77777777777',
+  AML_HIT: '66666666666',
+  NOT_FOUND: '55555555555',
+  ERROR: '00000000000',
+}
+
 export const SANDBOX_AML_PROFILES = {
   CLEAN: {
     firstName: 'James',
     lastName: 'Bond',
-    bvn: '77777777777',
+    bvn: OFFICIAL_SANDBOX_IDS.FOUND_CLEAN,
     dob: '1975-01-01',
     transactionAmountNaira: 4500000,
     purpose: 'Cross-border supplier settlement (USD)',
+    scope: 'both' as AmlScreenScope,
   },
   DOMESTIC_PEP: {
-    firstName: 'Alhaji',
-    lastName: 'Suleiman Watchlist-PEP',
-    bvn: '88888888888',
-    dob: '1966-04-19',
+    firstName: 'Alex',
+    lastName: 'Watchlist',
+    bvn: OFFICIAL_SANDBOX_IDS.AML_HIT,
+    dob: '1975-01-01',
     transactionAmountNaira: 35000000,
-    purpose: 'Ikoyi commercial property deposit',
+    purpose: 'Ikoyi commercial property deposit (Domestic PEP Check)',
+    scope: 'domestic_only' as AmlScreenScope,
   },
   GLOBAL_SANCTIONS: {
-    firstName: 'Viktor',
-    lastName: 'Petrov Watchlist',
-    bvn: '99999999999',
-    dob: '1971-11-03',
+    firstName: 'Alex',
+    lastName: 'Watchlist',
+    bvn: OFFICIAL_SANDBOX_IDS.AML_HIT,
+    dob: '1975-01-01',
     transactionAmountNaira: 120000000,
-    purpose: 'Offshore wire transfer & FX settlement',
+    purpose: 'Offshore wire transfer & FX settlement (Global Sanctions Check)',
+    scope: 'both' as AmlScreenScope,
+  },
+  NOT_FOUND: {
+    firstName: 'Unknown',
+    lastName: 'Customer',
+    bvn: OFFICIAL_SANDBOX_IDS.NOT_FOUND,
+    dob: '1988-08-08',
+    transactionAmountNaira: 8500000,
+    purpose: 'Unverified BVN transfer attempt',
+    scope: 'both' as AmlScreenScope,
   },
 }
 
@@ -71,18 +96,23 @@ export function getSandboxAmlScreen(input: {
 }): { status: number; body: { status: string; data: AmlScreenResult } } {
   const name = String(input.full_name || '').trim()
   const lower = name.toLowerCase()
-  const idNum = String(input.id_number || '77777777777')
+  const idNum = String(input.id_number || OFFICIAL_SANDBOX_IDS.FOUND_CLEAN)
   const subjectType = input.subject_type || 'individual'
+  const checkDomestic = input.check_domestic !== false
+  const checkGlobal = input.check_global !== false
   const now = new Date().toISOString()
 
-  // Domestic PEP scenario
-  if (lower.includes('pep') || idNum === '88888888888') {
+  // Official Ninja AML trigger: name contains "watchlist" OR id is 66666666666 (SandboxIdAmlHit)
+  const isWatchlistHit = lower.includes('watchlist') || idNum === OFFICIAL_SANDBOX_IDS.AML_HIT
+
+  // Domestic PEP only (or explicit domestic PEP simulation)
+  if (isWatchlistHit && checkDomestic && !checkGlobal) {
     return {
       status: 200,
       body: {
         status: 'success',
         data: {
-          subject_name: name || 'ALHAJI SULEIMAN WATCHLIST-PEP',
+          subject_name: name || 'ALEX WATCHLIST',
           subject_type: subjectType,
           id_number: idNum,
           screened_at: now,
@@ -99,17 +129,18 @@ export function getSandboxAmlScreen(input: {
           risk_level: 'MEDIUM_EDD',
           recommendation: 'PEP_REVIEW',
           summary:
-            'Matched on Nigerian Domestic Politically Exposed Persons (PEP) list. Not automatically criminal, but Nigerian AML/CFT & CBN rules legally require Enhanced Due Diligence (EDD) and Source of Funds verification before approving high-value transactions.',
+            'Matched on Nigerian Domestic Politically Exposed Persons (PEP) list via Ninja Local AML. Not automatically criminal, but CBN AML/CFT & SCUML rules legally require Enhanced Due Diligence (EDD) and Source of Funds verification before approving high-value transactions.',
           matches: [
             {
               list_name: 'Nigeria Domestic PEP Registry',
               list_type: 'DOMESTIC_PEP',
               jurisdiction: 'Nigeria (Federal)',
-              matched_name: name || 'ALHAJI SULEIMAN WATCHLIST-PEP',
+              matched_name: name || 'ALEX WATCHLIST',
               match_score: 98,
-              category: 'Politically Exposed Person (Former Senior Public Official)',
-              details: 'Requires Senior Compliance Officer approval and documented Source of Wealth / Source of Funds under CBN AML/CFT Regulations.',
-              source_authority: 'Domestic Watchlist & Public Office Records',
+              category: 'Politically Exposed Person (Domestic PEP)',
+              details:
+                'Requires Senior Compliance Officer approval and documented Source of Wealth / Source of Funds under CBN AML/CFT Regulations.',
+              source_authority: 'Ninja Local AML (Domestic Watchlist)',
             },
           ],
         },
@@ -117,22 +148,20 @@ export function getSandboxAmlScreen(input: {
     }
   }
 
-  // Global Sanctions scenario
-  if (lower.includes('watchlist') || lower.includes('viktor') || idNum === '99999999999') {
+  // Global Sanctions (and optionally Domestic PEP) hit
+  if (isWatchlistHit && checkGlobal) {
     return {
       status: 200,
       body: {
         status: 'success',
         data: {
-          subject_name: name || 'VIKTOR PETROV WATCHLIST',
+          subject_name: name || 'ALEX WATCHLIST',
           subject_type: subjectType,
           id_number: idNum,
           screened_at: now,
-          domestic_aml: {
-            status: 'cleared',
-            hit: false,
-            categories: {},
-          },
+          domestic_aml: checkDomestic
+            ? { status: 'flagged', hit: true, categories: { pep: 1 } }
+            : { status: 'cleared', hit: false, categories: {} },
           global_aml: {
             status: 'flagged',
             hit: true,
@@ -141,27 +170,28 @@ export function getSandboxAmlScreen(input: {
           risk_level: 'HIGH_BLOCK',
           recommendation: 'SANCTIONS_BLOCK',
           summary:
-            'CRITICAL MATCH on International Sanctions & Watchlists. Transaction must be blocked immediately and escalated to the Money Laundering Reporting Officer (MLRO) for Suspicious Transaction Report (STR) filing with NFIU.',
+            'CRITICAL MATCH on International Sanctions & Watchlists via Ninja Global AML. Transaction must be blocked immediately and escalated to the Money Laundering Reporting Officer (MLRO) for Suspicious Transaction Report (STR) filing with NFIU.',
           matches: [
             {
               list_name: 'OFAC SDN & Consolidated Global Sanctions',
               list_type: 'GLOBAL_SANCTIONS',
-              jurisdiction: 'International (OFAC / UN / EU)',
-              matched_name: name || 'VIKTOR PETROV WATCHLIST',
+              jurisdiction: 'International (OFAC / UN / EU / UK)',
+              matched_name: name || 'ALEX WATCHLIST',
               match_score: 99,
               category: 'International Financial Sanctions',
-              details: 'Asset freeze and correspondent banking restriction. Processing funds exposes institution to CBN penalties and correspondent account termination.',
-              source_authority: 'Global Sanctions Aggregator',
+              details:
+                'Asset freeze and correspondent banking restriction. Processing funds exposes institution to CBN penalties and correspondent account termination.',
+              source_authority: 'Ninja Global AML',
             },
             {
               list_name: 'International Enforcement Watchlist',
               list_type: 'WATCHLIST',
               jurisdiction: 'Cross-Border',
-              matched_name: name || 'VIKTOR PETROV WATCHLIST',
+              matched_name: name || 'ALEX WATCHLIST',
               match_score: 94,
               category: 'Financial Crime Watchlist',
               details: 'Flagged for cross-border illicit financial flows. Immediate compliance block required.',
-              source_authority: 'Global AML Database',
+              source_authority: 'Ninja Global AML',
             },
           ],
         },
@@ -169,7 +199,7 @@ export function getSandboxAmlScreen(input: {
     }
   }
 
-  // Clean Customer
+  // Clean Customer (77777777777 James Bond or any non-watchlist name)
   return {
     status: 200,
     body: {

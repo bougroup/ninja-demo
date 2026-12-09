@@ -1,4 +1,4 @@
-import type { AmlScreenResult } from './amlSandbox'
+import type { AmlScreenResult, AmlScreenScope } from './amlSandbox'
 
 export interface AmlTelemetryLog {
   id: string
@@ -21,6 +21,7 @@ export interface AmlDemoState {
     dob: string
     amountNaira: number
     purpose: string
+    screenScope: AmlScreenScope
     verified: boolean
   }
   screening: {
@@ -47,6 +48,7 @@ export const INITIAL_AML_STATE: AmlDemoState = {
     dob: '1975-01-01',
     amountNaira: 4500000,
     purpose: 'Cross-border supplier settlement (USD)',
+    screenScope: 'both',
     verified: false,
   },
   screening: {

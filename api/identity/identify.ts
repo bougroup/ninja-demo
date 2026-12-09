@@ -40,6 +40,30 @@ export default async function handler(req: any, res: any) {
       })
       return
     }
+    if (bvnOrNin === '66666666666' && fname.includes('alex') && lname.includes('watchlist')) {
+      res.status(200).json({
+        status: 'verified',
+        verified: true,
+        score: 1.0,
+        data: { first_name: 'ALEX', last_name: 'WATCHLIST', dob: '1975-01-01', age: 49 },
+        matches: { first_name: 100, last_name: 100, dob: 100 },
+        id_type: req.body?.type || req.body?.idType || 'bvn',
+        number: bvnOrNin,
+      })
+      return
+    }
+    if (bvnOrNin === '66666666666') {
+      res.status(200).json({
+        status: 'failed',
+        verified: false,
+        score: 0.2,
+        reasons: ['name_mismatch'],
+        fields: [{ field: 'first_name', match: 'mismatch', provided: req.body?.firstName || req.body?.first_name, score: 0 }],
+        id_type: req.body?.type || req.body?.idType || 'bvn',
+        number: bvnOrNin,
+      })
+      return
+    }
     if (bvnOrNin === '55555555555') {
       res.status(200).json({ status: 'not_found', verified: false, found: false, reasons: ['id_not_found'], number: bvnOrNin })
       return

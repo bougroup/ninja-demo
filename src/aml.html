@@ -39,18 +39,21 @@
               Sanctions screening only works when you screen a person's real legal name, not an alias. First verify the customer's BVN against NIBSS so Ninja screens their verified legal identity.
             </p>
 
-            <!-- 1-Click Test Scenarios -->
+            <!-- 1-Click Test Scenarios (Official Ninja Sandbox IDs) -->
             <div style="margin-bottom: 18px;">
-              <span style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; display: block; margin-bottom: 6px;">1-Click Test Scenarios:</span>
+              <span style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; display: block; margin-bottom: 6px;">1-Click Official Sandbox Scenarios:</span>
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button type="button" class="preset-chip preset-pass active" id="btn-aml-preset-clean" title="Regular customer with zero watchlist hits">
-                  ✓ Clean Customer (James Bond · ₦4.5M)
+                <button type="button" class="preset-chip preset-pass active" id="btn-aml-preset-clean" title="Official SandboxIdFound (77777777777) — James Bond, zero watchlist hits">
+                  ✓ Clean Customer (77777777777 · James Bond)
                 </button>
-                <button type="button" class="preset-chip preset-fail" id="btn-aml-preset-pep" title="Nigerian Domestic Politically Exposed Person requiring Enhanced Due Diligence">
-                  ⚠ Nigerian Domestic PEP (₦35M Property Deposit)
+                <button type="button" class="preset-chip preset-fail" id="btn-aml-preset-pep" title="Official SandboxIdAmlHit (66666666666) — Alex Watchlist screened against Nigerian Domestic PEP">
+                  ⚠ Nigerian Domestic PEP (66666666666 · Alex Watchlist)
                 </button>
-                <button type="button" class="preset-chip preset-fail" id="btn-aml-preset-sanctions" title="International OFAC / UN Sanctions Match requiring immediate block">
-                  ✕ Global Sanctions Hit (₦120M Offshore Wire)
+                <button type="button" class="preset-chip preset-fail" id="btn-aml-preset-sanctions" title="Official SandboxIdAmlHit (66666666666) — Alex Watchlist screened against Global Sanctions (OFAC/UN/EU)">
+                  ✕ Global Sanctions Hit (66666666666 · OFAC/UN)
+                </button>
+                <button type="button" class="preset-chip preset-fail" id="btn-aml-preset-notfound" title="Official SandboxIdNotFound (55555555555) — Unregistered BVN rejected at Step 1">
+                  ✗ Unregistered BVN (55555555555)
                 </button>
               </div>
             </div>

@@ -8,6 +8,7 @@ const INITIAL_AML_STATE = {
         dob: '1975-01-01',
         amountNaira: 4500000,
         purpose: 'Cross-border supplier settlement (USD)',
+        screenScope: 'both',
         verified: false,
     },
     screening: {

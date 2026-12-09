@@ -35,29 +35,32 @@ function startServer() {
       const name = String(body.full_name || '').trim();
       const lower = name.toLowerCase();
       const idNum = String(body.id_number || '77777777777');
-      const isPep = lower.includes('pep') || idNum === '88888888888';
-      const isSanctions = !isPep && (lower.includes('watchlist') || lower.includes('viktor') || idNum === '99999999999');
+      const checkDomestic = body.check_domestic !== false;
+      const checkGlobal = body.check_global !== false;
+      const isHit = lower.includes('watchlist') || idNum === '66666666666';
+      const isPep = isHit && checkDomestic && !checkGlobal;
+      const isSanctions = isHit && checkGlobal;
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         status: 'success',
         data: {
-          subject_name: name || 'JAMES BOND',
+          subject_name: name || (isHit ? 'ALEX WATCHLIST' : 'JAMES BOND'),
           subject_type: body.subject_type || 'individual',
           id_number: idNum,
           screened_at: new Date().toISOString(),
-          domestic_aml: { status: isPep ? 'flagged' : 'cleared', hit: isPep, categories: isPep ? { pep: 1 } : {} },
+          domestic_aml: { status: isHit && checkDomestic ? 'flagged' : 'cleared', hit: isHit && checkDomestic, categories: isHit && checkDomestic ? { pep: 1 } : {} },
           global_aml: { status: isSanctions ? 'flagged' : 'cleared', hit: isSanctions, categories: isSanctions ? { sanctions: 1, watchLists: 1 } : {} },
           risk_level: isSanctions ? 'HIGH_BLOCK' : isPep ? 'MEDIUM_EDD' : 'LOW',
           recommendation: isSanctions ? 'SANCTIONS_BLOCK' : isPep ? 'PEP_REVIEW' : 'CLEAR',
           summary: isSanctions
-            ? 'CRITICAL MATCH on International Sanctions & Watchlists. Immediate block required.'
+            ? 'CRITICAL MATCH on International Sanctions & Watchlists via Ninja Global AML. Immediate block required.'
             : isPep
-            ? 'Matched on Nigerian Domestic PEP list. Enhanced Due Diligence (EDD) required.'
+            ? 'Matched on Nigerian Domestic PEP list via Ninja Local AML. Enhanced Due Diligence (EDD) required.'
             : 'No matches found across Nigerian Domestic PEP or Global Sanctions lists.',
           matches: isPep
-            ? [{ list_name: 'Nigeria Domestic PEP Registry', list_type: 'DOMESTIC_PEP', jurisdiction: 'Nigeria (Federal)', matched_name: name, match_score: 98, category: 'Politically Exposed Person', details: 'Requires Senior Compliance Officer approval and documented Source of Funds.', source_authority: 'Domestic Watchlist' }]
+            ? [{ list_name: 'Nigeria Domestic PEP Registry', list_type: 'DOMESTIC_PEP', jurisdiction: 'Nigeria (Federal)', matched_name: name || 'ALEX WATCHLIST', match_score: 98, category: 'Politically Exposed Person (Domestic PEP)', details: 'Requires Senior Compliance Officer approval and documented Source of Funds.', source_authority: 'Ninja Local AML' }]
             : isSanctions
-            ? [{ list_name: 'OFAC SDN & Consolidated Global Sanctions', list_type: 'GLOBAL_SANCTIONS', jurisdiction: 'International (OFAC / UN / EU)', matched_name: name, match_score: 99, category: 'International Financial Sanctions', details: 'Asset freeze and correspondent banking restriction.', source_authority: 'Global Sanctions Aggregator' }]
+            ? [{ list_name: 'OFAC SDN & Consolidated Global Sanctions', list_type: 'GLOBAL_SANCTIONS', jurisdiction: 'International (OFAC / UN / EU / UK)', matched_name: name || 'ALEX WATCHLIST', match_score: 99, category: 'International Financial Sanctions', details: 'Asset freeze and correspondent banking restriction.', source_authority: 'Ninja Global AML' }]
             : []
         }
       }));
