@@ -1,0 +1,311 @@
+/* =====================================================================
+   NINJA AI / ML — KYC GATEKEEPER GAME & LIVE NEURAL PLAYGROUND
+   Sharp architectural lines aligned with demo.ninja.ng dark theme
+   ===================================================================== */
+
+.ai-mode-tabs {
+  display: inline-flex;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 4px;
+  background: rgba(15, 23, 42, 0.65);
+  margin-bottom: 18px;
+}
+
+.ai-mode-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 8px 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.15s ease;
+}
+
+.ai-mode-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.ai-mode-btn.active {
+  background: rgba(167, 139, 250, 0.18);
+  border-color: rgba(167, 139, 250, 0.5);
+  color: #e9d5ff;
+}
+
+/* HUD Metrics Strip */
+.ai-hud-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.ai-hud-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 12px 14px;
+}
+
+.ai-hud-label {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  display: block;
+}
+
+.ai-hud-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 19px;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-top: 4px;
+  display: block;
+}
+
+/* Case Ticket Card */
+.ai-ticket-panel {
+  background: rgba(10, 15, 28, 0.72);
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.ai-ticket-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ai-badge-mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border: 1px solid rgba(167, 139, 250, 0.4);
+  background: rgba(167, 139, 250, 0.12);
+  color: #ddd6fe;
+  text-transform: uppercase;
+}
+
+.ai-names-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.ai-name-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 14px;
+}
+
+.ai-name-source {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.ai-name-string {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  word-break: break-word;
+}
+
+.ai-anchor-clue {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: rgba(56, 189, 248, 0.08);
+  border-left: 3px solid #38bdf8;
+  font-size: 12.5px;
+  color: #cbd5e1;
+}
+
+/* Decision Buttons */
+.ai-decision-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.ai-decision-btn {
+  padding: 14px 13px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  color: #f8fafc;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: inherit;
+}
+
+.ai-decision-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.ai-decision-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* 3-Way Showdown Reveal */
+.ai-showdown-card {
+  margin-top: 16px;
+  padding: 18px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ai-verdict-banner {
+  padding: 10px 14px;
+  font-size: 13.5px;
+  font-weight: 800;
+  margin-bottom: 14px;
+  border-left: 4px solid #10b981;
+  background: rgba(16, 185, 129, 0.12);
+  color: #6ee7b7;
+}
+
+.ai-verdict-banner.wrong {
+  border-left-color: #ef4444;
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+}
+
+.ai-engine-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ai-engine-col {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 12px;
+}
+
+.ai-score-big {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px;
+  font-weight: 800;
+  margin: 6px 0 3px;
+}
+
+.ai-bar-track {
+  height: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 8px 0;
+  position: relative;
+}
+
+.ai-bar-fill {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+/* Character Attention Strip */
+.ai-attn-box {
+  margin-top: 12px;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ai-token-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 6px;
+}
+
+.ai-token-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+}
+
+/* Playground Inputs & Slider */
+.ai-slider-wrap {
+  margin: 14px 0;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.ai-slider-wrap input[type="range"] {
+  width: 100%;
+  accent-color: #a78bfa;
+  cursor: pointer;
+}
+
+.ai-repo-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ai-ext-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+  transition: all 0.15s ease;
+}
+
+.ai-ext-btn:hover {
+  border-color: #a78bfa;
+  color: #fff;
+  background: rgba(167, 139, 250, 0.14);
+}
+
+.ai-trace-row {
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+
+@media (max-width: 720px) {
+  .ai-hud-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ai-names-compare,
+  .ai-decision-row,
+  .ai-engine-grid,
+  .ai-repo-links {
+    grid-template-columns: 1fr;
+  }
+}

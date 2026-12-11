@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ninja AI / ML &mdash; NinjaNameNet Interactive Nigerian KYC Challenge</title>
+  <meta name="description" content="Play KYC Gatekeeper against our ~426K-param Siamese Character Transformer trained on ~97.28M synthetic Nigerian name pairs. Compare Legacy Fuzzy Matching vs NinjaNameNet live in your browser.">
+  <meta name="keywords" content="NinjaNameNet, Nigerian KYC AI, identity matching Nigeria, BOU Technology, Siamese Transformer, NIN BVN name mismatch, huggingface BOU-tech">
+
+  <!-- Open Graph / LinkedIn / WhatsApp -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://demo.ninja.ng/ai.html">
+  <meta property="og:title" content="Ninja AI / ML &mdash; Can You Beat NinjaNameNet at Nigerian KYC Matching?">
+  <meta property="og:description" content="Play the 10-round KYC Gatekeeper challenge and test live neural name inference directly in your browser.">
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://demo.ninja.ng/ai.html">
+  <meta name="twitter:title" content="Ninja AI / ML &mdash; NinjaNameNet Live Browser Demo">
+  <meta name="twitter:description" content="Compare Legacy Fuzzy Matching vs BOU NinjaNameNet on real Nigerian naming patterns.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css"/>
+  <link rel="stylesheet" href="./assets/css/shared.css?v=20261211"/>
+  <link type="ham/layout-css"/>
+</head>
+<body>
+<embed type="ham/partial" src="ai-nav.phtml"/>
+<embed type="ham/page"/>
+<script type="module" src="./assets/js/ai-nav.js"></script>
+<embed type="ham/layout-js"/>
+</body>
+</html>

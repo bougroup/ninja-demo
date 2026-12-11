@@ -1,0 +1,418 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Ninja AI / ML — NinjaNameNet Interactive Nigerian KYC Challenge</title>
+  <meta name="description" content="Play KYC Gatekeeper against our ~426K-param Siamese Character Transformer trained on ~97.28M synthetic Nigerian name pairs. Compare Legacy Fuzzy Matching vs NinjaNameNet live in your browser."/>
+  <meta name="keywords" content="NinjaNameNet, Nigerian KYC AI, identity matching Nigeria, BOU Technology, Siamese Transformer, NIN BVN name mismatch, huggingface BOU-tech"/>
+
+  <!-- Open Graph / LinkedIn / WhatsApp -->
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://demo.ninja.ng/ai.html"/>
+  <meta property="og:title" content="Ninja AI / ML — Can You Beat NinjaNameNet at Nigerian KYC Matching?"/>
+  <meta property="og:description" content="Play the 10-round KYC Gatekeeper challenge and test live neural name inference directly in your browser."/>
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:url" content="https://demo.ninja.ng/ai.html"/>
+  <meta name="twitter:title" content="Ninja AI / ML — NinjaNameNet Live Browser Demo"/>
+  <meta name="twitter:description" content="Compare Legacy Fuzzy Matching vs BOU NinjaNameNet on real Nigerian naming patterns."/>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" type="text/css" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css"/>
+  <link rel="stylesheet" href="./assets/css/shared.css?v=20261211"/>
+  
+<link rel="stylesheet" href="/assets/css/ai.css"/>
+</head>
+<body>
+<nav class="navbar-top">
+ <div class="navbar-inner">
+  <div class="nav-brand-group">
+    <a href="/ai.html" class="brand-link" id="brand-home-link" title="Ninja AI / ML — NinjaNameNet Live Demo">
+      <span class="brand-credit-plate" style="border-color: rgba(167, 139, 250, 0.45);">
+        <span class="brand-ninja-word">NINJA</span><span class="brand-dot" style="color: #c4b5fd;">·</span><span class="brand-credit-word" style="color: #c4b5fd;">AI/ML</span>
+      </span>
+    </a>
+
+    <!-- Demo Mode Switcher -->
+    <div class="demo-mode-switcher">
+      <a href="/" class="demo-mode-tab" title="Sports Betting Identity &amp; Payouts Demo">
+        <i class="ph-bold ph-game-controller"></i>
+        <span>Sportsbook</span>
+      </a>
+      <a href="/credit.html" class="demo-mode-tab credit-tab" title="Digital Lending &amp; Credit Bureau Checks Demo">
+        <i class="ph-bold ph-bank"></i>
+        <span>Credit &amp; Lending</span>
+      </a>
+      <a href="/kyb.html" class="demo-mode-tab" title="Business Verification &amp; CAC Registry Demo">
+        <i class="ph-bold ph-buildings"></i>
+        <span>Business KYB</span>
+      </a>
+      <a href="/aml.html" class="demo-mode-tab aml-tab" title="AML, Global Sanctions &amp; Nigerian PEP Screening Demo">
+        <i class="ph-bold ph-shield-warning"></i>
+        <span>AML &amp; PEP</span>
+      </a>
+      <a href="/ai.html" class="demo-mode-tab ai-tab active" title="NinjaNameNet AI / ML Interactive KYC Challenge">
+        <i class="ph-bold ph-cpu"></i>
+        <span>AI / ML</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Mode Switcher Pills in Navbar -->
+  <div class="checkpoint-stepper" id="ai-mode-stepper">
+    <button type="button" class="checkpoint-step active" data-mode="game" id="nav-mode-game">
+      <span class="step-num">1</span>
+      <span class="step-label">KYC Gatekeeper Game</span>
+    </button>
+    <div class="step-connector"></div>
+    <button type="button" class="checkpoint-step" data-mode="playground" id="nav-mode-playground">
+      <span class="step-num">2</span>
+      <span class="step-label">Open Playground</span>
+    </button>
+  </div>
+
+  <div class="nav-actions-group">
+    <div class="player-identity-card" id="nav-ai-pill">
+      <div class="player-avatar-icon">🧠</div>
+      <div class="player-meta-box">
+        <div class="player-top-line">
+          <span class="player-name" id="nav-ai-model-name" style="white-space:nowrap;">NinjaNameNet v1</span>
+          <span class="player-status-badge" id="nav-ai-status" style="background: rgba(167, 139, 250, 0.18); color: #c4b5fd;">Loading...</span>
+        </div>
+        <div class="player-balance-line">
+          <span class="balance-label">Game Score:</span>
+          <strong class="balance-val" id="nav-ai-score">0 / 10</strong>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn-reset-ghost" id="global-reset-btn" title="Restart Challenge">
+      <span class="reset-icon">↺</span>
+      <span>Restart</span>
+    </button>
+  </div>
+ </div>
+</nav>
+
+<!-- Floating Draggable WhatsApp Widget -->
+<div id="ninja-floating-whatsapp" class="ninja-floating-whatsapp" role="button" tabindex="0" title="Drag to reposition · Click to chat on WhatsApp">
+  <div class="whatsapp-drag-grip" title="Drag me anywhere">
+    <span></span><span></span><span></span>
+  </div>
+  <a href="https://wa.me/2349113401006?text=Hi%20BOU%20Support%2C%20I%20tested%20NinjaNameNet%20AI%20on%20demo.ninja.ng%20and%20want%20to%20learn%20more" target="_blank" rel="noopener noreferrer" class="whatsapp-floating-btn" id="ninja-whatsapp-link" aria-label="WhatsApp Support">
+    <i class="ph-bold ph-whatsapp-logo whatsapp-fab-icon"></i>
+    <span class="whatsapp-fab-label">WhatsApp Support</span>
+  </a>
+</div>
+
+<div class="workbench-container">
+  <div class="workbench-page-header">
+    <div class="workbench-page-title-group">
+      <h1 class="workbench-page-title">NinjaNameNet AI / ML — Nigerian KYC Challenge</h1>
+      <p class="workbench-page-subtitle">
+        Trained from scratch on <strong>97,280,000+ synthetic Nigerian name pairs</strong> (zero real citizen data) using character-level self-attention.
+        Play <strong>KYC Gatekeeper</strong> below or test any Nigerian name live directly in your browser.
+      </p>
+    </div>
+  </div>
+
+  <div class="workbench-grid">
+
+    <!-- =====================================================================
+         LEFT COLUMN: KYC GATEKEEPER GAME + OPEN NEURAL PLAYGROUND
+         ===================================================================== -->
+    <div class="workbench-main">
+
+      <div class="ai-mode-tabs">
+        <button type="button" class="ai-mode-btn active" id="tab-btn-game">
+          <i class="ph-bold ph-shield-check"></i>
+          <span>1. Play KYC Gatekeeper (10 Rounds)</span>
+        </button>
+        <button type="button" class="ai-mode-btn" id="tab-btn-playground">
+          <i class="ph-bold ph-sliders-horizontal"></i>
+          <span>2. Open Live Neural Playground</span>
+        </button>
+      </div>
+
+      <!-- ===================================================================
+           VIEW 1: 10-ROUND KYC GATEKEEPER CHALLENGE GAME
+           =================================================================== -->
+      <section id="view-ai-game">
+        <div class="ai-hud-grid">
+          <div class="ai-hud-box">
+            <span class="ai-hud-label">Round</span>
+            <span class="ai-hud-val" id="hud-round">1 / 10</span>
+          </div>
+          <div class="ai-hud-box">
+            <span class="ai-hud-label">Your Accuracy</span>
+            <span class="ai-hud-val" id="hud-human-score">0%</span>
+          </div>
+          <div class="ai-hud-box">
+            <span class="ai-hud-label">Legacy Fuzzy</span>
+            <span class="ai-hud-val" id="hud-fuzzy-score">0%</span>
+          </div>
+          <div class="ai-hud-box" style="border-color: rgba(167, 139, 250, 0.4);">
+            <span class="ai-hud-label" style="color: #c4b5fd;">NinjaNameNet AI</span>
+            <span class="ai-hud-val" id="hud-ai-score" style="color: #ddd6fe;">0%</span>
+          </div>
+        </div>
+
+        <div id="game-active-card" class="card" style="padding: 24px; border: 1px solid rgba(255, 255, 255, 0.1);">
+          <div class="ai-ticket-panel">
+            <div class="ai-ticket-meta">
+              <span class="ai-badge-mono" id="ticket-tag">CASE #01 · LOADING</span>
+              <span style="font-size: 12px; color: #94a3b8;" id="ticket-sector">NIMC / BVN KYC Ticket</span>
+            </div>
+
+            <div class="ai-names-compare">
+              <div class="ai-name-box">
+                <span class="ai-name-source">Customer App Form Name</span>
+                <div class="ai-name-string" id="ticket-name-a">—</div>
+              </div>
+              <div class="ai-name-box">
+                <span class="ai-name-source">NIN / BVN / CAC Registry Name</span>
+                <div class="ai-name-string" id="ticket-name-b">—</div>
+              </div>
+            </div>
+
+            <div class="ai-anchor-clue" id="ticket-clue">
+              Loading case evidence...
+            </div>
+          </div>
+
+          <p style="font-size: 12px; font-weight: 700; color: #cbd5e1; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.04em;">
+            Your Compliance Decision (Can You Beat Legacy Fuzzy Matching?):
+          </p>
+
+          <div class="ai-decision-row">
+            <button type="button" class="ai-decision-btn" id="btn-decide-approve">
+              <strong style="color: #34d399; font-size: 13.5px;">✓ Approve Same Person</strong>
+              <span style="font-size: 11px; color: #94a3b8;">Onboard customer without blocking genuine typo/order</span>
+            </button>
+            <button type="button" class="ai-decision-btn" id="btn-decide-review">
+              <strong style="color: #fbbf24; font-size: 13.5px;">⚠ Soft Hold · Verify DOB</strong>
+              <span style="font-size: 11px; color: #94a3b8;">Likely typo/variant, but confirm secondary ID first</span>
+            </button>
+            <button type="button" class="ai-decision-btn" id="btn-decide-reject">
+              <strong style="color: #f87171; font-size: 13.5px;">✕ Reject Look-Alike</strong>
+              <span style="font-size: 11px; color: #94a3b8;">Different first name, distinct surname, or impostor</span>
+            </button>
+          </div>
+
+          <div id="game-reveal-box" class="ai-showdown-card" hidden="">
+            <div class="ai-verdict-banner" id="reveal-banner">Result</div>
+
+            <div class="ai-engine-grid">
+              <div class="ai-engine-col">
+                <span class="ai-hud-label">You</span>
+                <div class="ai-score-big" id="res-human-pick">—</div>
+                <span style="font-size: 11px; color: #94a3b8;" id="res-human-note"></span>
+              </div>
+              <div class="ai-engine-col">
+                <span class="ai-hud-label">Legacy Fuzzy (Levenshtein)</span>
+                <div class="ai-score-big" id="res-fuzzy-score">—</div>
+                <div class="ai-bar-track"><div class="ai-bar-fill" id="bar-fuzzy" style="width:0%; background:#f59e0b;"></div></div>
+                <span style="font-size: 11px; color: #94a3b8;" id="res-fuzzy-verdict"></span>
+              </div>
+              <div class="ai-engine-col" style="border-color: rgba(167, 139, 250, 0.45);">
+                <span class="ai-hud-label" style="color: #c4b5fd;">NinjaNameNet (Live JS Inference)</span>
+                <div class="ai-score-big" id="res-ai-score" style="color: #ddd6fe;">—</div>
+                <div class="ai-bar-track"><div class="ai-bar-fill" id="bar-ai" style="width:0%; background:#a78bfa;"></div></div>
+                <span style="font-size: 11px; color: #c4b5fd;" id="res-ai-verdict"></span>
+              </div>
+            </div>
+
+            <p id="reveal-explanation" style="font-size: 13px; color: #cbd5e1; line-height: 1.55; margin: 0;"></p>
+
+            <div class="ai-attn-box">
+              <span class="ai-hud-label">Character Attention Focus (Layer 2 Mean Attention)</span>
+              <div class="ai-token-strip" id="game-attn-a"></div>
+              <div class="ai-token-strip" id="game-attn-b" style="margin-top: 6px;"></div>
+            </div>
+
+            <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
+              <button type="button" class="btn-primary" id="btn-next-round">Next Case →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Final Summary Card (Shown After Round 10) -->
+        <div id="game-summary-card" class="card" style="padding: 26px; border: 1px solid rgba(16, 185, 129, 0.35);" hidden="">
+          <span class="ai-badge-mono" style="border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; background: rgba(16, 185, 129, 0.14);">Challenge Complete · 10 / 10 Cases</span>
+          <h2 style="font-size: 23px; font-weight: 800; color: #fff; margin: 12px 0 8px;">Final Scoreboard: You vs Fuzzy vs NinjaNameNet</h2>
+          <p id="summary-headline" style="font-size: 13.5px; color: #cbd5e1; line-height: 1.55; margin: 0 0 18px;"></p>
+
+          <div class="ai-engine-grid">
+            <div class="ai-engine-col">
+              <span class="ai-hud-label">Your Final Score</span>
+              <div class="ai-score-big" id="sum-human">—</div>
+              <span style="font-size: 11px; color: #94a3b8;">Human compliance judgment</span>
+            </div>
+            <div class="ai-engine-col">
+              <span class="ai-hud-label">Legacy Fuzzy Matcher</span>
+              <div class="ai-score-big" id="sum-fuzzy">—</div>
+              <span style="font-size: 11px; color: #94a3b8;">Trapped by 1-char impostors &amp; swaps</span>
+            </div>
+            <div class="ai-engine-col" style="border-color: rgba(167, 139, 250, 0.5);">
+              <span class="ai-hud-label" style="color: #c4b5fd;">NinjaNameNet AI</span>
+              <div class="ai-score-big" id="sum-ai" style="color: #ddd6fe;">—</div>
+              <span style="font-size: 11px; color: #c4b5fd;">~426K-param Siamese Transformer</span>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px;">
+            <button type="button" class="btn-primary" id="btn-play-again">Play Again</button>
+            <button type="button" class="btn-reset-ghost" id="btn-open-playground-after">Test Custom Names in Playground →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           VIEW 2: OPEN LIVE PLAYGROUND
+           =================================================================== -->
+      <section id="view-ai-playground" hidden="">
+        <div class="card" style="padding: 24px; border: 1px solid rgba(255, 255, 255, 0.1);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+            <div>
+              <span class="ai-badge-mono">Live In-Browser Neural Inference</span>
+              <h2 style="font-size: 20px; font-weight: 800; color: #fff; margin: 8px 0 0;">Try to Break NinjaNameNet</h2>
+            </div>
+            <span style="font-family: &#39;JetBrains Mono&#39;, monospace; font-size: 11.5px; color: #34d399;" id="pg-latency">Latency: —</span>
+          </div>
+          <p style="font-size: 12.5px; color: #94a3b8; margin: 0 0 14px; line-height: 1.55;">
+            Enter any two names below to run the real Kaggle-trained Transformer weights locally in your browser and compare against standard edit-distance matching.
+          </p>
+
+          <div style="margin-bottom: 14px;">
+            <span class="ai-hud-label" style="margin-bottom: 6px;">1-Click Nigerian Edge Cases:</span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="preset-chip preset-pass pg-preset" data-a="Bernard Ariku Oko" data-b="Benard Ariku Okoh">✓ Bernard Ariku Oko ↔ Benard Ariku Okoh</button>
+              <button type="button" class="preset-chip preset-fail pg-preset" data-a="Bernard Ariku Oko" data-b="Bernard Ariku Okoro">✕ Bernard Ariku Oko ↔ Okoro</button>
+              <button type="button" class="preset-chip preset-pass pg-preset" data-a="MUHAMMADU ABUBAKAR SANI" data-b="Sani Abubakkar Mohammed">✓ 3-Word Swap (Mohammed)</button>
+              <button type="button" class="preset-chip preset-pass pg-preset" data-a="CHUKWUEMEKA OKAFOR" data-b="Emeka Okaffor">✓ Chukwuemeka ↔ Emeka Okaffor</button>
+              <button type="button" class="preset-chip preset-fail pg-preset" data-a="CHUKWUEMEKA OKAFOR" data-b="Chukwuebuka Okafor">✕ Chukwuemeka ↔ Chukwuebuka</button>
+              <button type="button" class="preset-chip preset-fail pg-preset" data-a="ADEBAYO BALOGUN" data-b="Tunde Balogun">✕ Sibling (Adebayo ↔ Tunde)</button>
+            </div>
+          </div>
+
+          <div class="form-2col">
+            <div>
+              <label for="pg-name-a">Name A (App Form)</label>
+              <input id="pg-name-a" value="Bernard Ariku Oko" maxlength="63"/>
+            </div>
+            <div>
+              <label for="pg-name-b">Name B (NIN / BVN / CAC)</label>
+              <input id="pg-name-b" value="Benard Ariku Okoh" maxlength="63"/>
+            </div>
+          </div>
+
+          <div class="ai-slider-wrap">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <label for="pg-threshold" style="margin: 0; font-size: 12px; font-weight: 700; color: #cbd5e1;">
+                Approval Cutoff Threshold (FAR vs FRR Trade-Off)
+              </label>
+              <span style="font-family: &#39;JetBrains Mono&#39;, monospace; font-weight: 800; color: #ddd6fe;" id="pg-threshold-val">0.65</span>
+            </div>
+            <input type="range" id="pg-threshold" min="0.50" max="0.85" step="0.01" value="0.65"/>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; margin-top: 4px;">
+              <span>0.50 (Fewer real users blocked)</span>
+              <span>0.65 (Default eval cutoff)</span>
+              <span>0.85 (Strict auto-pass + DOB)</span>
+            </div>
+          </div>
+
+          <div class="ai-engine-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="ai-engine-col">
+              <span class="ai-hud-label">Legacy Edit Distance (Fuzzy)</span>
+              <div class="ai-score-big" id="pg-fuzzy-score">—</div>
+              <div class="ai-bar-track"><div class="ai-bar-fill" id="pg-bar-fuzzy" style="width:0%; background:#f59e0b;"></div></div>
+              <span style="font-size: 12px;" id="pg-fuzzy-verdict">—</span>
+            </div>
+            <div class="ai-engine-col" style="border-color: rgba(167, 139, 250, 0.5);">
+              <span class="ai-hud-label" style="color: #c4b5fd;">NinjaNameNet Cosine Score</span>
+              <div class="ai-score-big" id="pg-ai-score" style="color: #ddd6fe;">—</div>
+              <div class="ai-bar-track"><div class="ai-bar-fill" id="pg-bar-ai" style="width:0%; background:#a78bfa;"></div></div>
+              <span style="font-size: 12px;" id="pg-ai-verdict">—</span>
+            </div>
+          </div>
+
+          <div class="ai-attn-box">
+            <span class="ai-hud-label">Character Attention Focus (What the Transformer Looked At)</span>
+            <div class="ai-token-strip" id="pg-attn-a"></div>
+            <div class="ai-token-strip" id="pg-attn-b" style="margin-top: 6px;"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- =====================================================================
+         RIGHT COLUMN: OPEN WEIGHTS, MODEL TELEMETRY &amp; LOG
+         ===================================================================== -->
+    <div class="workbench-sidebar">
+
+      <div class="card" style="padding: 20px; border: 1px solid rgba(167, 139, 250, 0.25); background: rgba(18, 26, 41, 0.78);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <span style="font-size: 12px; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 0.05em;">🧠 Live Model Telemetry</span>
+          <span class="ai-badge-mono" id="sb-runtime-badge">Initializing...</span>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; color: #cbd5e1;" id="sb-model-stats">
+          <div>Checkpoint: <strong id="stat-step">—</strong></div>
+          <div>Seen Pairs: <strong id="stat-seen">—</strong></div>
+          <div>Val F1 (50k): <strong id="stat-f1" style="color: #34d399;">—</strong></div>
+          <div>Weights: <strong id="stat-bytes">1.63 MB FP32</strong></div>
+        </div>
+
+        <div class="ai-repo-links">
+          <a class="ai-ext-btn" href="https://huggingface.co/BOU-tech/ninjanamenet" target="_blank" rel="noopener noreferrer">
+            <i class="ph-bold ph-cube"></i>
+            <span>HuggingFace Weights ↗</span>
+          </a>
+          <a class="ai-ext-btn" href="https://www.kaggle.com/code/bernardarikuoko/ninjanamenet" target="_blank" rel="noopener noreferrer">
+            <i class="ph-bold ph-code"></i>
+            <span>Kaggle Notebook ↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 20px; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(18, 26, 41, 0.7);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span style="font-size: 12px; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 0.05em;">⚡ Neural Inference Trace</span>
+          <button type="button" class="btn-log-clear" id="btn-ai-clear-trace">Clear</button>
+        </div>
+        <p style="font-size: 11.5px; color: #64748b; margin: 0 0 10px; line-height: 1.45;">
+          Every prediction above executes real matrix multiplications locally inside your browser — zero mock scores.
+        </p>
+        <div id="ai-trace-list" style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="font-size: 11.5px; color: var(--muted); text-align: center; padding: 16px;" id="ai-empty-trace">
+            Make a decision in Round 1 or test names in Playground to inspect live scores.
+          </div>
+        </div>
+      </div>
+
+      <div class="card founder-cta-card">
+        <div class="founder-cta-tag"><i class="ph-bold ph-shield-check"></i> PRACTICAL IMPLEMENTATIONS</div>
+        <h3 class="founder-cta-title">Where NinjaNameNet Runs</h3>
+        <div class="founder-perks-list">
+          <div class="founder-perk-item">✓ Fintech KYC: NIN / BVN spelling-drift recovery</div>
+          <div class="founder-perk-item">✓ Business KYB: CAC directors vs personal BVN</div>
+          <div class="founder-perk-item">✓ Healthcare &amp; Pensions: record deduplication</div>
+          <div class="founder-perk-item">✓ 484.7 KB INT8 model for fast CPU inference</div>
+        </div>
+        <a class="founder-cta-btn" href="https://wa.me/2349113401006?text=Hi%20Bernard%2C%20I%20played%20KYC%20Gatekeeper%20on%20demo.ninja.ng%20and%20want%20to%20test%20Ninja%20AI" target="_blank" rel="noopener noreferrer">
+          <i class="ph-bold ph-whatsapp-logo"></i>
+          <span>Talk to Engineering on WhatsApp →</span>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./assets/js/ai-nav.js"></script>
+<script type="module" src="/assets/js/ai.js"></script>
+
+
+</body></html>

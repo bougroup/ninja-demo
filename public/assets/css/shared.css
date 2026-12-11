@@ -3577,6 +3577,12 @@ html, body {
   color: #fb7185;
 }
 
+.demo-mode-tab.ai-tab.active {
+  background: rgba(167, 139, 250, 0.18);
+  border-color: rgba(167, 139, 250, 0.45);
+  color: #c4b5fd;
+}
+
 @media (max-width: 1080px) {
   .mobile-log-jump-bar {
     display: flex;

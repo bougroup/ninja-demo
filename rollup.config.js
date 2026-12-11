@@ -25,6 +25,7 @@ const configs = [
         targets: [
           { src: 'src/*.css', dest: 'public/assets/css' },
           { src: 'src/assets/images/*', dest: 'public/assets/images' },
+          { src: 'src/assets/models/*', dest: 'public/assets/models' },
         ],
         flatten: true,
       }),
